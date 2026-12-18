@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Matrix Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .calculator-container {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .calculator-card {
+            width: min(100%, 750px);
+            padding: 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .calculator-card h1 {
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .settings {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #aaaaaa;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #222222;
+            color: #ffffff;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: #888888;
+        }
+
+        .matrices {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .matrix-section h2 {
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 8px;
+            justify-content: center;
+            padding: 15px 8px;
+            background: #101010;
+            border: 1px solid #303030;
+            border-radius: 10px;
+        }
+
+        .matrix-grid input {
+            width: 100%;
+            min-width: 0;
+            padding: 10px 3px;
+            text-align: center;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .operation-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 13px 8px;
+            background: #303030;
+            color: #ffffff;
+            border: 1px solid #484848;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #454545;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result-section {
+            padding: 20px;
+            background: #101010;
+            border: 1px solid #303030;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-section h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        #result {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 17px;
+            color: #ffffff;
+            overflow-x: auto;
+        }
+
+        .result-matrix {
+            display: grid;
+            gap: 8px;
+            padding: 5px;
+        }
+
+        .result-cell {
+            min-width: 40px;
+            padding: 8px 5px;
+            background: #222222;
+            border-radius: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .error {
+            color: #ff7777;
+            font-size: 14px;
+        }
+
+        .clear-button {
+            width: 100%;
+            margin-top: 15px;
+            background: #202020;
+        }
+
+        @media (max-width: 550px) {
+            .calculator-card {
+                padding: 25px 15px;
+            }
+
+            .calculator-card h1 {
+                font-size: 24px;
+            }
+
+            .matrices {
+                grid-template-columns: 1fr;
+            }
+
+            .operation-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .settings {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="calculator-container">
+        <div class="calculator-card">
+
+            <h1>Matrix Calculator</h1>
+
+            <div class="settings">
+
+                <div class="setting-group">
+                    <label for="rows">Rows</label>
+                    <select id="rows">
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="columns">Columns</label>
+                    <select id="columns">
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="matrices">
+
+                <section class="matrix-section">
+                    <h2>Matrix A</h2>
+                    <div id="matrixA" class="matrix-grid"></div>
+                </section>
+
+                <section class="matrix-section">
+                    <h2>Matrix B</h2>
+                    <div id="matrixB" class="matrix-grid"></div>
+                </section>
+
+            </div>
+
+            <div class="operation-buttons">
+                <button onclick="calculate('add')">Add (A + B)</button>
+                <button onclick="calculate('multiply')">Multiply (A × B)</button>
+                <button onclick="calculate('determinant')">Determinant of A</button>
+            </div>
+
+            <section class="result-section">
+                <h2>Result</h2>
+                <div id="result">Your result will appear here.</div>
+            </section>
+
+            <button class="clear-button" onclick="clearMatrices()">Clear All</button>
+
+        </div>
+    </main>
+
+    <script>
+        const rowsElement = document.getElementById("rows");
+        const columnsElement = document.getElementById("columns");
+
+        const matrixAElement = document.getElementById("matrixA");
+        const matrixBElement = document.getElementById("matrixB");
+        const resultElement = document.getElementById("result");
+
+        function createMatrix(container, rows, columns, name) {
+            container.innerHTML = "";
+
+            container.style.gridTemplateColumns =
+                `repeat(${columns}, minmax(0, 1fr))`;
+
+            for (let i = 0; i < rows * columns; i++) {
+                const input = document.createElement("input");
+
+                input.type = "number";
+                input.step = "any";
+                input.value = "0";
+                input.id = `${name}-${i}`;
+
+                container.appendChild(input);
+            }
+        }
+
+        function generateMatrices() {
+            const rows = Number(rowsElement.value);
+            const columns = Number(columnsElement.value);
+
+            createMatrix(matrixAElement, rows, columns, "A");
+            createMatrix(matrixBElement, rows, columns, "B");
+
+            resultElement.textContent = "Your result will appear here.";
+        }
+
+        function getMatrix(name, rows, columns) {
+            const matrix = [];
+
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+
+                for (let j = 0; j < columns; j++) {
+                    const input = document.getElementById(
+                        `${name}-${i * columns + j}`
+                    );
+
+                    const value = input.value.trim();
+
+                    if (value === "" || !Number.isFinite(Number(value))) {
+                        throw new Error("Please enter valid numbers in all matrix cells.");
+                    }
+
+                    row.push(Number(value));
+                }
+
+                matrix.push(row);
+            }
+
+            return matrix;
+        }
+
+        function addMatrices(A, B) {
+            return A.map((row, i) =>
+                row.map((value, j) => value + B[i][j])
+            );
+        }
+
+        function multiplyMatrices(A, B) {
+            const result = [];
+
+            for (let i = 0; i < A.length; i++) {
+                const row = [];
+
+                for (let j = 0; j < B[0].length; j++) {
+                    let sum = 0;
+
+                    for (let k = 0; k < B.length; k++) {
+                        sum += A[i][k] * B[k][j];
+                    }
+
+                    row.push(sum);
+                }
+
+                result.push(row);
+            }
+
+            return result;
+        }
+
+        function findDeterminant(matrix) {
+            const n = matrix.length;
+
+            if (n === 1) {
+                return matrix[0][0];
+            }
+
+            if (n === 2) {
+                return matrix[0][0] * matrix[1][1] -
+                    matrix[0][1] * matrix[1][0];
+            }
+
+            let determinant = 0;
+
+            for (let j = 0; j < n; j++) {
+                const subMatrix = matrix.slice(1).map(row =>
+                    row.filter((value, index) => index !== j)
+                );
+
+                determinant +=
+                    Math.pow(-1, j) *
+                    matrix[0][j] *
+                    findDeterminant(subMatrix);
+            }
+
+            return determinant;
+        }
+
+        function displayMatrix(matrix) {
+            resultElement.innerHTML = "";
+
+            const grid = document.createElement("div");
+
+            grid.className = "result-matrix";
+            grid.style.gridTemplateColumns =
+                `repeat(${matrix[0].length}, minmax(40px, 1fr))`;
+
+            matrix.forEach(row => {
+                row.forEach(value => {
+                    const cell = document.createElement("div");
+
+                    cell.className = "result-cell";
+                    cell.textContent = Number(value.toFixed(6));
+
+                    grid.appendChild(cell);
+                });
+            });
+
+            resultElement.appendChild(grid);
+        }
+
+        function calculate(operation) {
+            try {
+                const rows = Number(rowsElement.value);
+                const columns = Number(columnsElement.value);
+
+                const A = getMatrix("A", rows, columns);
+                const B = getMatrix("B", rows, columns);
+
+                if (operation === "add") {
+                    displayMatrix(addMatrices(A, B));
+                }
+
+                else if (operation === "multiply") {
+                    if (columns !== rows) {
+                        throw new Error(
+                            "Matrix multiplication requires the number of columns in A to equal the number of rows in B."
+                        );
+                    }
+
+                    displayMatrix(multiplyMatrices(A, B));
+                }
+
+                else if (operation === "determinant") {
+                    if (rows !== columns) {
+                        throw new Error(
+                            "Determinant can only be calculated for square matrices."
+                        );
+                    }
+
+                    const determinant = findDeterminant(A);
+
+                    resultElement.textContent =
+                        `Determinant = ${Number(determinant.toFixed(6))}`;
+                }
+
+            } catch (error) {
+                resultElement.innerHTML = "";
+
+                const message = document.createElement("p");
+
+                message.className = "error";
+                message.textContent = error.message;
+
+                resultElement.appendChild(message);
+            }
+        }
+
+        function clearMatrices() {
+            const inputs = document.querySelectorAll(".matrix-grid input");
+
+            inputs.forEach(input => {
+                input.value = "0";
+            });
+
+            resultElement.textContent = "Your result will appear here.";
+        }
+
+        rowsElement.addEventListener("change", generateMatrices);
+        columnsElement.addEventListener("change", generateMatrices);
+
+        generateMatrices();
+    </script>
+
+</body>
+
+</html>
